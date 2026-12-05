@@ -70,6 +70,8 @@
         #rosterConfirmation { border: 1px solid #777; padding: 12px; margin-top: 12px; }
         #rosterConfirmation p { margin-top: 0; }
         #message:empty { margin: 0; }
+        #playerListDetails { margin-top: 20px; }
+        #playerListDetails summary { padding: 8px 0; font-weight: bold; cursor: pointer; }
         #clearPlayers { margin-top: 12px; }
         #clearPlayers:enabled { color: #a00000; border: 1px solid currentColor; border-radius: 4px; background: #fff; }
     </style>
@@ -142,9 +144,11 @@
             <button type="submit">Add player</button>
         </form>
 
-        <h3>Player list</h3>
-        <p id="emptyRoster" hidden>No players in your list yet.</p>
-        <div id="playerList"></div>
+        <details id="playerListDetails">
+            <summary>Player list (<span id="playerCount">0 players</span>)</summary>
+            <p id="emptyRoster" hidden>No players in your list yet.</p>
+            <div id="playerList"></div>
+        </details>
         <button id="clearPlayers" type="button">Remove all players</button>
     </section>
 
@@ -292,6 +296,7 @@
                 select.value = players.some(player => player.id === selected[index]) ? selected[index] : '';
             });
             const list = document.getElementById('playerList');
+            document.getElementById('playerCount').textContent = `${players.length} ${players.length === 1 ? 'player' : 'players'}`;
             list.replaceChildren();
             document.getElementById('emptyRoster').hidden = players.length !== 0;
             document.getElementById('clearPlayers').disabled = players.length === 0;
@@ -391,6 +396,7 @@
             players.push({ id: crypto.randomUUID(), name, number, value });
             savePlayers();
             event.target.reset();
+            document.getElementById('playerListDetails').open = true;
             render();
         });
         const confirmation = document.getElementById('rosterConfirmation');
