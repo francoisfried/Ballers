@@ -45,10 +45,14 @@
         .lineup-row, .player-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
         .lineup-row label { width: 75px; }
         .lineup-row select { flex: 1; min-width: 0; padding: 8px; }
-        #total { margin: 20px 0; font-size: 1.4rem; font-weight: bold; }
-        #total.over-limit { color: #a00000; }
-        #lineupStatus { font-weight: bold; }
-        #lineupStatus.over-limit { color: #a00000; }
+        #lineupSummary { --state-color: #4b5563; margin-top: 20px; padding: 14px 16px; border: 1px solid #ccc; border-left: 4px solid var(--state-color); border-radius: 4px; }
+        #lineupSummary[data-state="within-limit"] { --state-color: #21603a; }
+        #lineupSummary[data-state="over-limit"] { --state-color: #a00000; }
+        #lineupSummary h2 { margin: 0; font-size: 1rem; }
+        .summary-points { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
+        #total { font-size: 1.6rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+        #pointProgress { display: block; width: 100%; height: 0.7rem; margin: 6px 0 10px; accent-color: var(--state-color); }
+        #lineupStatus { margin: 6px 0 0; font-weight: bold; color: var(--state-color); }
         #ruleNote { color: #444; }
         section { border-top: 1px solid #ccc; padding-top: 12px; margin-top: 24px; }
         footer { margin-top: 24px; text-align: center; font-size: 0.9rem; color: #555; }
@@ -87,8 +91,18 @@
         <div class="lineup-row"><label for="dropdown4">Player 4:</label><select id="dropdown4"></select></div>
         <div class="lineup-row"><label for="dropdown5">Player 5:</label><select id="dropdown5"></select></div>
         <div id="shortLineupOption" hidden><label><input id="shortLineup" type="checkbox"> Check a short lineup (four or fewer players)</label></div>
-        <div id="total" aria-live="polite">Lineup total points: 0.0</div>
-        <p id="lineupStatus" aria-live="polite"></p>
+        <section id="lineupSummary" aria-labelledby="pointsHeading">
+            <h2 id="pointsHeading">Lineup classification points</h2>
+            <div aria-live="polite" aria-atomic="true">
+                <div class="summary-points">
+                    <span id="total"></span>
+                    <span id="pointBalance"></span>
+                </div>
+                <progress id="pointProgress" aria-labelledby="pointsHeading" value="0" max="15"></progress>
+                <div id="highClassMetric" hidden>Players classified 3.5 or higher: <strong id="highClassTotal"></strong></div>
+                <p id="lineupStatus"></p>
+            </div>
+        </section>
         <p id="ruleNote"></p>
     </form>
 
@@ -232,28 +246,35 @@
             const overPoints = total > activeLimit;
             const overHighClass = division.value === 'adult3' && highClassCount > 2;
             const status = document.getElementById('lineupStatus');
-            const totalDisplay = document.getElementById('total');
-            totalDisplay.textContent = `Lineup total points: ${total.toFixed(1)}`;
-            totalDisplay.classList.toggle('over-limit', overPoints);
-            if (lineup.length < 5) {
-                if (checkingShortLineup) {
-                    status.textContent = lineup.length
-                        ? `Short-lineup base total is ${overPoints ? 'over' : 'within'} the 11.0-point limit.`
-                        : 'Select up to four players. Short-lineup limit: 11.0 points.';
-                } else {
-                    const remaining = 5 - lineup.length;
-                    status.textContent = `${remaining} more player${remaining === 1 ? '' : 's'} to fill the lineup. ${overPoints ? `Current base total is already over the ${activeLimit.toFixed(1)}-point limit.` : `Five-player limit: ${rule.limit.toFixed(1)} points.`}`;
-                }
-                if (overHighClass) status.textContent += ' Division III warning: more than two players are classified 3.5 or higher.';
-            } else if (overPoints || overHighClass) {
+            const summary = document.getElementById('lineupSummary');
+            const progress = document.getElementById('pointProgress');
+            const balance = Math.abs(activeLimit - total).toFixed(1);
+            document.getElementById('total').textContent = `${total.toFixed(1)} / ${activeLimit.toFixed(1)}`;
+            document.getElementById('pointBalance').textContent = overPoints
+                ? `${balance} points over the limit` : `${balance} points remaining`;
+            progress.max = activeLimit;
+            progress.value = Math.min(total, activeLimit);
+            progress.setAttribute('aria-valuetext', `${total.toFixed(1)} points against a limit of ${activeLimit.toFixed(1)}`);
+            document.getElementById('highClassMetric').hidden = division.value !== 'adult3';
+            document.getElementById('highClassTotal').textContent = `${highClassCount} / 2`;
+
+            if (overPoints || overHighClass) {
+                summary.dataset.state = 'over-limit';
                 const reasons = [];
-                if (overPoints) reasons.push(`base total is over the ${activeLimit.toFixed(1)}-point limit`);
+                if (overPoints) reasons.push('classification point limit exceeded');
                 if (overHighClass) reasons.push('more than two players are classified 3.5 or higher');
-                status.textContent = `Lineup check: ${reasons.join('; ')}. See the rule note below for adjustments not included here.`;
+                status.textContent = `Over base limits: ${reasons.join('; ')}.`;
+            } else if (lineup.length === 5) {
+                summary.dataset.state = 'within-limit';
+                status.textContent = 'Complete lineup within base limits.';
             } else {
-                status.textContent = `Base total is within the ${rule.limit.toFixed(1)}-point limit${division.value === 'adult3' ? ' and the Division III 3.5+ player limit' : ''}. See the rule note below for adjustments not included here.`;
+                summary.dataset.state = 'incomplete';
+                const remaining = 5 - lineup.length;
+                status.textContent = checkingShortLineup
+                    ? (lineup.length ? 'Short lineup within the base point limit.' : 'Select up to four players for a short lineup.')
+                    : `Incomplete lineup: select ${remaining} more player${remaining === 1 ? '' : 's'}.`;
             }
-            status.classList.toggle('over-limit', overPoints || overHighClass);
+            if (lineup.length === 5) status.textContent += ' See the rule note below for adjustments not included here.';
             document.getElementById('ruleNote').textContent = rule.note;
         }
 
