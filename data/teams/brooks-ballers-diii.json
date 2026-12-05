@@ -2,117 +2,129 @@
   "division": "adult3",
   "players": [
     {
-      "id": "1",
-      "name": "Rod",
-      "number": "1",
-      "value": 4.5
-    },
-    {
-      "id": "45",
-      "name": "Zak",
-      "number": "45",
-      "value": 4.5
-    },
-    {
-      "id": "13",
-      "name": "Kyle",
-      "number": "13",
-      "value": 4.5
-    },
-    {
-      "id": "55",
-      "name": "Chris (Coach)",
-      "number": "55",
-      "value": 4.0
-    },
-    {
-      "id": "15",
-      "name": "Kai",
-      "number": "15",
-      "value": 3.5
-    },
-    {
-      "id": "31",
-      "name": "Shanice",
-      "number": "31",
-      "value": 3.5
-    },
-    {
-      "id": "11",
-      "name": "Korin",
+      "id": "81bdca36-f0d5-42e0-b178-830b455cc988",
+      "name": "Korin Abrams",
       "number": "11",
       "value": 3.0
     },
     {
-      "id": "5",
-      "name": "Anderson",
-      "number": "5",
-      "value": 3.0
-    },
-    {
-      "id": "25",
-      "name": "Luis",
-      "number": "25",
-      "value": 3.0
-    },
-    {
-      "id": "4",
-      "name": "Jarrod",
-      "number": "4",
-      "value": 2.5
-    },
-    {
-      "id": "33",
-      "name": "Gage",
+      "id": "517129b5-cbdb-43a4-9ca1-9e3b3602328e",
+      "name": "Kristopher Burns",
       "number": "33",
       "value": 2.5
     },
     {
-      "id": "8",
-      "name": "Karlton",
-      "number": "8",
-      "value": 2.5
+      "id": "17167c48-cf69-424e-89dd-505193fd4ada",
+      "name": "Corey Craig",
+      "number": "21",
+      "value": 3.5
     },
     {
-      "id": "24",
-      "name": "Esteban",
-      "number": "24",
-      "value": 2.5
+      "id": "0f1c7fe6-6938-47ef-a435-b8b2b21fb29d",
+      "name": "mark detoro",
+      "number": "32",
+      "value": 4.0
     },
     {
-      "id": "2",
-      "name": "Caden",
+      "id": "b4d0132e-cb67-45d1-8704-f1d29092d351",
+      "name": "Caden Farmer",
       "number": "2",
       "value": 2.0
     },
     {
-      "id": "20",
-      "name": "Francois",
+      "id": "06b0203a-0533-4eb7-96da-9b6b2118dbbb",
+      "name": "Christopher Fonner",
+      "number": "55",
+      "value": 4.0
+    },
+    {
+      "id": "b0995eca-6a7c-4886-92b8-6e95f3928681",
+      "name": "Francois Fried",
       "number": "20",
       "value": 1.5
     },
     {
-      "id": "10",
-      "name": "Wolff",
-      "number": "10",
-      "value": 1.5
+      "id": "6f92b154-7d01-426c-9db2-e67c38ffcb99",
+      "name": "Leah Gorman",
+      "number": "",
+      "value": 4.5
     },
     {
-      "id": "22",
-      "name": "Carlos",
+      "id": "99d0a778-9710-4a31-b035-f37c16be3e1f",
+      "name": "Brian Green",
+      "number": "3",
+      "value": 4.5
+    },
+    {
+      "id": "98060a3c-9ada-4f28-b049-274e3ae0be78",
+      "name": "Maria Gutierrez",
+      "number": "15",
+      "value": 2.5
+    },
+    {
+      "id": "6bcaa0c0-f6d2-4246-92a3-f861247b68e7",
+      "name": "Rod Hughes",
+      "number": "1",
+      "value": 4.5
+    },
+    {
+      "id": "dc834941-8a01-4069-8f41-b917356e2130",
+      "name": "Zachary Katzer",
+      "number": "45",
+      "value": 4.5
+    },
+    {
+      "id": "3d05c88e-bb18-4c03-8b7d-e86af2c8d5d8",
+      "name": "Jacob Lopez",
+      "number": "10",
+      "value": 2.5
+    },
+    {
+      "id": "fdf93433-6452-4549-a7b2-7c8ea6188b70",
+      "name": "Esteban Millan",
+      "number": "24",
+      "value": 2.5
+    },
+    {
+      "id": "c4a7f87a-2848-48b1-8706-47fd3243b0a8",
+      "name": "Anderson Mogollon",
+      "number": "5",
+      "value": 3.0
+    },
+    {
+      "id": "20e5ddaa-aeec-4011-a903-361b9d5a8b31",
+      "name": "Luis Palaguachi",
+      "number": "25",
+      "value": 3.0
+    },
+    {
+      "id": "46fa5f75-e00d-48d0-bcda-ceac00b603fa",
+      "name": "Kyle Power",
+      "number": "13",
+      "value": 4.5
+    },
+    {
+      "id": "021428c8-6e17-47a4-81b5-1e01f69c8f9c",
+      "name": "Carlos Rojas",
       "number": "22",
       "value": 1.5
     },
     {
-      "id": "6",
-      "name": "Zakhar",
-      "number": "6",
+      "id": "d685a534-f4aa-4c3c-973a-eb8a5017a721",
+      "name": "Matthew Sechrist",
+      "number": "23",
       "value": 1.0
     },
     {
-      "id": "23",
-      "name": "Matt",
-      "number": "23",
+      "id": "10abb644-685b-4a2c-9c3b-6c5386fc5a01",
+      "name": "Jarrod Showers",
+      "number": "4",
+      "value": 1.0
+    },
+    {
+      "id": "53a4b14a-f186-44fc-ad93-d2e4825a54af",
+      "name": "Zakhar Zimin",
+      "number": "6",
       "value": 1.0
     }
   ]
