@@ -94,10 +94,10 @@
 
     <section aria-labelledby="rosterHeading">
         <h2 id="rosterHeading">Your players</h2>
-        <p>Add your players or load the team roster. Your list is saved in this browser and is not shared with other visitors.</p>
+        <p>Add your players, load the team roster, or import a CSV roster downloaded directly from the NWBA website. Your list is saved in this browser and is not shared with other visitors.</p>
         <form id="addPlayerForm">
             <label>Player name <input id="playerName" type="text" maxlength="80" required></label>
-            <label>Jersey number <input id="playerNumber" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" required></label>
+            <label>Jersey number (optional) <input id="playerNumber" type="text" inputmode="numeric" pattern="[0-9]{1,3}|[Nn]/[Aa]" maxlength="3"></label>
             <label>Classification <select id="playerValue" required>
                 <option value="">Select points</option>
                 <option value="1.0">1.0</option><option value="1.5">1.5</option>
@@ -175,8 +175,12 @@
         const shortLineup = document.getElementById('shortLineup');
         const shortLineupOption = document.getElementById('shortLineupOption');
 
+        function normalizeJerseyNumber(number) {
+            return number.trim().toUpperCase() === 'N/A' ? '' : number;
+        }
+
         function withNumber(player) {
-            if (typeof player.number === 'string') return player;
+            if (typeof player.number === 'string') return { ...player, number: normalizeJerseyNumber(player.number) };
             const match = player.name.match(/^(.*) #([0-9]+)$/);
             return match ? { ...player, name: match[1], number: match[2] } : { ...player, number: '' };
         }
@@ -286,13 +290,12 @@
                     nameInput.value = player.name;
                     nameLabel.append(nameInput);
                     const numberLabel = document.createElement('label');
-                    numberLabel.textContent = 'Jersey number';
+                    numberLabel.textContent = 'Jersey number (optional)';
                     const numberInput = document.createElement('input');
                     numberInput.type = 'text';
                     numberInput.inputMode = 'numeric';
-                    numberInput.pattern = '[0-9]{1,3}';
+                    numberInput.pattern = document.getElementById('playerNumber').pattern;
                     numberInput.maxLength = 3;
-                    numberInput.required = true;
                     numberInput.value = player.number;
                     numberLabel.append(numberInput);
                     const classLabel = document.createElement('label');
@@ -313,9 +316,9 @@
                     form.addEventListener('submit', event => {
                         event.preventDefault();
                         const name = nameInput.value.trim();
-                        const number = numberInput.value.trim();
+                        const number = normalizeJerseyNumber(numberInput.value.trim());
                         const value = Number(classSelect.value);
-                        if (!name || !/^[0-9]{1,3}$/.test(number) || !classificationValues.includes(value)) return;
+                        if (!name || !/^[0-9]{0,3}$/.test(number) || !classificationValues.includes(value)) return;
                         player.name = name;
                         player.number = number;
                         player.value = value;
@@ -352,10 +355,10 @@
         document.getElementById('addPlayerForm').addEventListener('submit', event => {
             event.preventDefault();
             const name = document.getElementById('playerName').value.trim();
-            const number = document.getElementById('playerNumber').value.trim();
+            const number = normalizeJerseyNumber(document.getElementById('playerNumber').value.trim());
             const value = Number(document.getElementById('playerValue').value);
-            if (!name || !/^[0-9]{1,3}$/.test(number) || !classificationValues.includes(value)) {
-                message.textContent = 'Enter a name, a jersey number (up to 3 digits), and a classification from the list.';
+            if (!name || !/^[0-9]{0,3}$/.test(number) || !classificationValues.includes(value)) {
+                message.textContent = 'Enter a name and select a classification. Use up to 3 digits for an optional jersey number.';
                 return;
             }
             players.push({ id: crypto.randomUUID(), name, number, value });
@@ -460,8 +463,16 @@
             const lines = text.split(/\r\n|\r|\n/);
             if (lines.at(-1) === '') lines.pop();
             const header = parseCsvRow(lines.shift() || '', 1);
-            if (header.length !== csvHeaders.length || !csvHeaders.every((name, i) => header[i] === name)) {
-                throw new Error(`Expected CSV headers in this order: ${csvHeaders.join(', ')}.`);
+            // Some NWBA exports spell out the byte-order mark before the first header.
+            if (header[0] === '\\uFEFFFirst Name') header[0] = 'First Name';
+            const calculatorFormat = header.length === csvHeaders.length && csvHeaders.every((name, i) => header[i] === name);
+            const nameColumns = calculatorFormat ? ['Player Name'] : ['First Name', 'Last Name'];
+            const nameIndexes = nameColumns.map(column => header.indexOf(column));
+            const jerseyIndex = header.indexOf(calculatorFormat ? 'Jersey Number' : 'Jersey #');
+            const classIndex = header.indexOf('Classification');
+            if ([...nameIndexes, jerseyIndex, classIndex].includes(-1) || new Set(header).size !== header.length ||
+                header.some(column => !column.trim() || /\p{Cc}/u.test(column))) {
+                throw new Error('Unrecognized or duplicate CSV headers. Use the calculator template or an NWBA team roster export.');
             }
             if (!lines.length || lines.length > 50) throw new Error('Include between 1 and 50 players.');
 
@@ -469,12 +480,14 @@
                 const row = i + 2;
                 if (/\p{Cc}/u.test(line)) throw new Error(`Row ${row} contains a control character.`);
                 const fields = parseCsvRow(line, row);
-                if (fields.length !== 3) throw new Error(`Row ${row} must contain exactly three fields.`);
-                const [rawName, number, classification] = fields;
-                const name = rawName.trim();
+                if (fields.length !== header.length) throw new Error(`Row ${row} must contain ${header.length} fields to match the header.`);
+                const parts = nameIndexes.map(index => fields[index].trim());
+                const name = parts.join(' ').trim();
+                const number = normalizeJerseyNumber(fields[jerseyIndex]);
+                const classification = fields[classIndex];
                 if (!name || name.length > 80) throw new Error(`Row ${row}: use a name of 1–80 characters.`);
-                if (formulaLike(name)) throw new Error(`Row ${row}: the player name starts like a spreadsheet formula.`);
-                if (!/^[0-9]{1,3}$/.test(number)) throw new Error(`Row ${row}: use a jersey number of 1–3 digits.`);
+                if (parts.some(formulaLike)) throw new Error(`Row ${row}: the player name starts like a spreadsheet formula.`);
+                if (!/^[0-9]{0,3}$/.test(number)) throw new Error(`Row ${row}: use a jersey number of 1–3 digits, N/A, or a blank field.`);
                 const value = Number(classification);
                 if (!/^\d(?:\.[05]0*)?$/.test(classification) || !classificationValues.includes(value)) {
                     throw new Error(`Row ${row}: select a classification from 1.0 to 4.5 in half-point steps.`);

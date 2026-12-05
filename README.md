@@ -7,7 +7,7 @@ Rule sources: [NWBA classification](https://www.nwba.org/classification), [NWBA 
 
 New visitors start with an empty player list. Add, edit, and remove players in the browser, or choose **Brooks Ballers DIII** from **Load a team roster**. Loading this roster selects NWBA Adult Division III. If your list already contains players, you can confirm the replacement or cancel to keep your list and division. **Remove all players** also asks for confirmation.
 
-The browser saves your roster (including an empty list) and division locally. Jersey numbers are shown for reference. Only classifications count toward the total.
+The browser saves your roster (including an empty list) and division locally. Jersey numbers are optional and shown for reference. Only classifications count toward the total.
 
 Classification is selected from the eight IWBF/NWBA classes: 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, and 4.5.
 
@@ -19,11 +19,13 @@ Classification is selected from the eight IWBF/NWBA classes: 1.0, 1.5, 2.0, 2.5,
 Player Name,Jersey Number,Classification
 ```
 
-Choose **Import roster** to load 1–50 players from a file up to 10 KB (10,240 bytes). Names must be 1–80 characters, jersey numbers must be 1–3 digits, and classifications must be one of the eight values listed above. Quote fields containing commas or double quotes, and write a double quote inside a quoted field as `""`. Formula-like names, control characters, and line breaks within fields are rejected.
+Coaches can also choose **Import roster** and open a team roster CSV downloaded directly from the NWBA website. The calculator recognizes the headers, joins `First Name` and `Last Name`, and imports `Jersey #` and `Classification`. Those four columns can appear in any order. Other columns, including `Shirt Size`, `Competition Gender`, `Classification Status`, `Participation Status`, and `SafeSport Expire Date`, are discarded.
+
+Both formats support 1–50 players from a file up to 10 KB (10,240 bytes). Player names must be 1–80 characters, and classifications must be one of the eight values listed above. Use 1–3 digits for a jersey number, leave it blank, or enter `N/A` to store an empty value. Quote fields containing commas or double quotes, and write a double quote inside a quoted field as `""`. Formula-like names, control characters, and line breaks within fields are rejected.
 
 The browser checks the entire file before offering to replace an existing roster. Cancel to keep your players. An import keeps your selected division and saves the new roster in this browser.
 
-**Export roster** downloads the current players in the same column order. Jersey numbers keep their leading zeros in the CSV. Export prefixes formula-like fields with an apostrophe for spreadsheet safety. Both imports and downloads run entirely in your browser.
+**Export roster** downloads the current players in the three-column calculator format, with an empty field for any missing jersey number. Jersey numbers keep their leading zeros in the CSV. Export prefixes formula-like fields with an apostrophe for spreadsheet safety. Both imports and downloads run entirely in your browser.
 
 ## Adding a team
 
