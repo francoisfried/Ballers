@@ -5,7 +5,7 @@ You can select 5 players, each assigned a point value reflecting their functiona
 
 Rule sources: [NWBA classification](https://www.nwba.org/classification), [NWBA 2024–25 rule book](https://cdn1.sportngin.com/attachments/document/60aa-3225486/2024-2025_NWBA_Rule_Book.pdf), [NWBA Women's Division regulations](https://cdn1.sportngin.com/attachments/document/3578-3114054/WD_guidelines_2023_updates.pdf), [NWBA intercollegiate guidelines](https://cdn1.sportngin.com/attachments/document/4378-3553227/Intercollegiate_Division_Guidelines_-_2025-2026_-_Not_Formatted.pdf), [NWBA policies and procedures](https://cdn1.sportngin.com/attachments/document/9ab1-3089082/NWBA_Policies_and_Procedures_-_Revised_Oct_23__2023.pdf), and [IWBF classification](https://www.iwbf.org/our-sport/classification).
 
-New visitors start with an empty player list. Add, edit, and remove players in the browser, or choose **Brooks Ballers DIII** from **Load a team roster**. You can also open [the Brooks Ballers DIII roster](https://francoisfried.github.io/Ballers/?team=brooks-ballers-diii). Either method selects NWBA Adult Division III when the roster loads. If your list already contains players, you can confirm the replacement or cancel to keep your list and division. **Remove all players** also asks for confirmation.
+New visitors start with an empty player list. Add, edit, and remove players in the browser, or choose **Brooks Ballers DIII** from **Load a team roster**. Loading this roster selects NWBA Adult Division III. If your list already contains players, you can confirm the replacement or cancel to keep your list and division. **Remove all players** also asks for confirmation.
 
 The browser saves your roster (including an empty list) and division locally. Jersey numbers are shown for reference. Only classifications count toward the total.
 
@@ -13,6 +13,6 @@ Classification is selected from the eight IWBF/NWBA classes: 1.0, 1.5, 2.0, 2.5,
 
 ## Adding a team
 
-Copy [the Brooks Ballers roster](data/teams/brooks-ballers-diii.json) to `data/teams/<team-slug>.json`. Set `division` to a lineup rules value from `index.html`. Give each player a unique string `id`, a `name`, a jersey `number` as a string, and a numeric classification `value`. Add an option to the `teamRoster` selector in `index.html` with the slug as its value and the team name as its label. The same slug works in `?team=<team-slug>`.
+Copy [the Brooks Ballers roster](data/teams/brooks-ballers-diii.json) to `data/teams/<team-slug>.json`. Set `division` to a lineup rules value from `index.html`. Give each player a unique string `id`, a `name`, a jersey `number` as a string, and a numeric classification `value`. Add an option to the `teamRoster` selector in `index.html` with the slug as its value and the team name as its label.
 
 To load the JSON files locally, run `python3 -m http.server` from the repository root and open `http://localhost:8000/`.

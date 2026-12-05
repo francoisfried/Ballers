@@ -368,8 +368,6 @@
         document.getElementById('cancelRosterAction').addEventListener('click', resetRosterAction);
         confirmButton.addEventListener('click', () => applyRosterAction(pendingTeam));
         render();
-        const linkedTeam = new URLSearchParams(location.search).get('team');
-        if (linkedTeam) requestTeam(linkedTeam);
     </script>
 </body>
 </html>
