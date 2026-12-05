@@ -77,6 +77,10 @@
                 <option value="">Load a team roster…</option>
                 <option value="brooks-ballers-diii">Brooks Ballers DIII</option>
             </select>
+            <button id="importRoster" type="button">Import roster</button>
+            <input id="rosterFile" type="file" accept=".csv,text/csv" hidden>
+            <button id="exportRoster" type="button">Export roster</button>
+            <button id="downloadTemplate" type="button">Download roster template</button>
         </div>
         <div id="rosterConfirmation" hidden>
             <p id="confirmationText"></p>
@@ -197,6 +201,7 @@
             list.replaceChildren();
             document.getElementById('emptyRoster').hidden = players.length !== 0;
             document.getElementById('clearPlayers').disabled = players.length === 0;
+            document.getElementById('exportRoster').disabled = players.length === 0;
             players.forEach(player => {
                 const row = document.createElement('div');
                 row.className = 'player-row';
@@ -298,36 +303,34 @@
         const confirmation = document.getElementById('rosterConfirmation');
         const confirmButton = document.getElementById('confirmRosterAction');
         const teamSelector = document.getElementById('teamRoster');
-        let pendingTeam = null;
+        let pendingAction = null;
         let requestId = 0;
 
         function resetRosterAction() {
             requestId++;
-            pendingTeam = null;
+            pendingAction = null;
             confirmation.hidden = true;
             teamSelector.value = '';
         }
 
-        function showRosterConfirmation(team = null) {
-            pendingTeam = team;
-            document.getElementById('confirmationText').textContent = team
-                ? `Replace your current list with the ${teamSelector.selectedOptions[0].text} roster? Your changes will be lost.`
-                : 'Remove every player from your list?';
-            confirmButton.textContent = team ? 'Yes, load team roster' : 'Yes, remove all players';
+        function showRosterConfirmation(question, buttonLabel, action) {
+            pendingAction = action;
+            document.getElementById('confirmationText').textContent = question;
+            confirmButton.textContent = buttonLabel;
             confirmation.hidden = false;
             confirmButton.focus();
         }
 
-        function applyRosterAction(team) {
-            players = team ? team.players : [];
-            if (team) {
-                division.value = team.division;
+        function replaceRoster(nextPlayers, successMessage, nextDivision) {
+            players = nextPlayers;
+            if (nextDivision) {
+                division.value = nextDivision;
                 saveDivision();
             }
             resetRosterAction();
             const saved = savePlayers();
             render();
-            if (saved) message.textContent = team ? 'Team roster loaded.' : 'Player list cleared.';
+            if (saved) message.textContent = successMessage;
         }
 
         async function requestTeam(slug) {
@@ -351,8 +354,14 @@
                     new Set(team.players.map(player => player.id)).size !== team.players.length) {
                     throw new Error('Invalid roster');
                 }
-                if (players.length) showRosterConfirmation(team);
-                else applyRosterAction(team);
+                const loadTeam = () => replaceRoster(team.players, 'Team roster loaded.', team.division);
+                if (players.length) {
+                    showRosterConfirmation(
+                        `Replace your current list with the ${teamSelector.selectedOptions[0].text} roster? Your changes will be lost.`,
+                        'Yes, load team roster', loadTeam);
+                } else {
+                    loadTeam();
+                }
             } catch (error) {
                 if (currentRequest !== requestId) return;
                 resetRosterAction();
@@ -360,13 +369,121 @@
             }
         }
 
+        const csvHeaders = ['Player Name', 'Jersey Number', 'Classification'];
+        const rosterFile = document.getElementById('rosterFile');
+
+        function formulaLike(field) {
+            return /^[\s\p{Cf}]*[=+@-]/u.test(field.normalize('NFKC'));
+        }
+
+        function parseCsvRow(line, rowNumber) {
+            // Each match consumes one complete field. Only a comma or the end may follow it.
+            const pattern = /(?:"((?:[^"]|"")*)"|([^",]*))/y;
+            const fields = [];
+            let position = 0;
+            while (true) {
+                pattern.lastIndex = position;
+                const match = pattern.exec(line);
+                if (!match || (pattern.lastIndex < line.length && line[pattern.lastIndex] !== ',')) {
+                    throw new Error(`Row ${rowNumber} has invalid quoting or a line break inside a field.`);
+                }
+                fields.push(match[1] === undefined ? match[2] : match[1].replace(/""/g, '"'));
+                if (pattern.lastIndex === line.length) return fields;
+                position = pattern.lastIndex + 1;
+            }
+        }
+
+        function parseRosterCsv(text) {
+            const lines = text.split(/\r\n|\r|\n/);
+            if (lines.at(-1) === '') lines.pop();
+            const header = parseCsvRow(lines.shift() || '', 1);
+            if (header.length !== csvHeaders.length || !csvHeaders.every((name, i) => header[i] === name)) {
+                throw new Error(`Expected CSV headers in this order: ${csvHeaders.join(', ')}.`);
+            }
+            if (!lines.length || lines.length > 50) throw new Error('Include between 1 and 50 players.');
+
+            return lines.map((line, i) => {
+                const row = i + 2;
+                if (/\p{Cc}/u.test(line)) throw new Error(`Row ${row} contains a control character.`);
+                const fields = parseCsvRow(line, row);
+                if (fields.length !== 3) throw new Error(`Row ${row} must contain exactly three fields.`);
+                const [rawName, number, classification] = fields;
+                const name = rawName.trim();
+                if (!name || name.length > 80) throw new Error(`Row ${row}: use a name of 1–80 characters.`);
+                if (formulaLike(name)) throw new Error(`Row ${row}: the player name starts like a spreadsheet formula.`);
+                if (!/^[0-9]{1,3}$/.test(number)) throw new Error(`Row ${row}: use a jersey number of 1–3 digits.`);
+                const value = Number(classification);
+                if (!/^\d(?:\.[05]0*)?$/.test(classification) || !classificationValues.includes(value)) {
+                    throw new Error(`Row ${row}: select a classification from 1.0 to 4.5 in half-point steps.`);
+                }
+                return { id: crypto.randomUUID(), name, number, value };
+            });
+        }
+
+        async function importRoster(file) {
+            resetRosterAction();
+            const currentRequest = requestId;
+            try {
+                if (file.size > 10 * 1024) throw new Error('The CSV file exceeds the 10 KB limit.');
+                const bytes = await file.arrayBuffer();
+                if (currentRequest !== requestId) return;
+                let text;
+                try {
+                    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+                } catch {
+                    throw new Error('Save the CSV file with UTF-8 encoding.');
+                }
+                const imported = parseRosterCsv(text);
+                const applyImport = () => replaceRoster(imported, 'Roster imported.');
+                if (players.length) {
+                    showRosterConfirmation(`Replace your current list with the ${imported.length} players from this CSV file?`,
+                        'Yes, import roster', applyImport);
+                } else {
+                    applyImport();
+                }
+            } catch (error) {
+                if (currentRequest === requestId) message.textContent = `Could not import roster. ${error.message}`;
+            }
+        }
+
+        function encodeCsvField(value) {
+            let field = String(value).replace(/\p{Cc}/gu, ' ');
+            if (formulaLike(field)) field = "'" + field;
+            return /[",]/.test(field) ? '"' + field.replace(/"/g, '""') + '"' : field;
+        }
+
+        function downloadRoster(filename, roster) {
+            const rows = [csvHeaders, ...roster.map(player => [player.name, player.number, player.value.toFixed(1)])];
+            const csv = rows.map(row => row.map(encodeCsvField).join(',')).join('\r\n') + '\r\n';
+            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        document.getElementById('importRoster').addEventListener('click', () => rosterFile.click());
+        rosterFile.addEventListener('change', () => {
+            const file = rosterFile.files[0];
+            rosterFile.value = '';
+            if (file) importRoster(file);
+        });
+        document.getElementById('exportRoster').addEventListener('click', () => downloadRoster('roster.csv', players));
+        document.getElementById('downloadTemplate').addEventListener('click', () => downloadRoster('roster-template.csv', [
+            { name: 'Avery Vale', number: '12', value: 1.5 },
+            { name: 'Morgan Fern', number: '23', value: 3 },
+            { name: 'Riley Wren', number: '34', value: 4.5 }
+        ]));
+
         document.getElementById('clearPlayers').addEventListener('click', () => {
             resetRosterAction();
-            showRosterConfirmation();
+            showRosterConfirmation('Remove every player from your list?', 'Yes, remove all players',
+                () => replaceRoster([], 'Player list cleared.'));
         });
         teamSelector.addEventListener('change', () => requestTeam(teamSelector.value));
         document.getElementById('cancelRosterAction').addEventListener('click', resetRosterAction);
-        confirmButton.addEventListener('click', () => applyRosterAction(pendingTeam));
+        confirmButton.addEventListener('click', () => pendingAction?.());
         render();
     </script>
 </body>

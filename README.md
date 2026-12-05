@@ -11,6 +11,20 @@ The browser saves your roster (including an empty list) and division locally. Je
 
 Classification is selected from the eight IWBF/NWBA classes: 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, and 4.5.
 
+## CSV rosters
+
+**Download roster template** gives you a UTF-8 CSV with three fictional players. Replace the examples with your players and keep the header row in this order:
+
+```csv
+Player Name,Jersey Number,Classification
+```
+
+Choose **Import roster** to load 1–50 players from a file up to 10 KB (10,240 bytes). Names must be 1–80 characters, jersey numbers must be 1–3 digits, and classifications must be one of the eight values listed above. Quote fields containing commas or double quotes, and write a double quote inside a quoted field as `""`. Formula-like names, control characters, and line breaks within fields are rejected.
+
+The browser checks the entire file before offering to replace an existing roster. Cancel to keep your players. An import keeps your selected division and saves the new roster in this browser.
+
+**Export roster** downloads the current players in the same column order. Jersey numbers keep their leading zeros in the CSV. Export prefixes formula-like fields with an apostrophe for spreadsheet safety. Both imports and downloads run entirely in your browser.
+
 ## Adding a team
 
 Copy [the Brooks Ballers roster](data/teams/brooks-ballers-diii.json) to `data/teams/<team-slug>.json`. Set `division` to a lineup rules value from `index.html`. Give each player a unique string `id`, a `name`, a jersey `number` as a string, and a numeric classification `value`. Add an option to the `teamRoster` selector in `index.html` with the slug as its value and the team name as its label.
