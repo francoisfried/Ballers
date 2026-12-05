@@ -3,7 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wheelchair Basketball Lineup Calculator</title>
+    <title>Free Wheelchair Basketball Lineup Calculator</title>
+    <meta name="description" content="Calculate wheelchair basketball lineup totals from player classification points, check NWBA and IWBF limits, and manage your roster with CSV import and export.">
+    <link rel="canonical" href="https://francoisfried.github.io/Ballers/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://francoisfried.github.io/Ballers/">
+    <meta property="og:title" content="Free Wheelchair Basketball Lineup Calculator">
+    <meta property="og:description" content="Plan a five-player lineup, check classification points against NWBA and IWBF limits, and save your team roster in your browser.">
+    <meta property="og:image" content="https://francoisfried.github.io/Ballers/assets/lineup-preview.png">
+    <meta property="og:image:alt" content="Wheelchair basketball calculator showing five players and their combined classification points.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Wheelchair Basketball Lineup Calculator">
+    <meta name="twitter:description" content="Plan a five-player lineup, check classification points against NWBA and IWBF limits, and save your team roster in your browser.">
+    <meta name="twitter:image" content="https://francoisfried.github.io/Ballers/assets/lineup-preview.png">
+    <meta name="twitter:image:alt" content="Wheelchair basketball calculator showing five players and their combined classification points.">
     <style>
         body { font-family: Arial, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; line-height: 1.5; }
         h1 { font-size: 1.6rem; }
@@ -89,6 +102,28 @@
         </div>
         <p id="emptyRoster" hidden>No players in your list yet.</p>
         <div id="playerList"></div>
+    </section>
+
+    <section aria-labelledby="lineupGuide">
+        <h2 id="lineupGuide">How to plan a wheelchair basketball lineup</h2>
+        <p>Coaches can compare a starting five or try a substitution before sending players onto the court. Each player has a classification from 1.0 to 4.5 points in half-point steps. When you change a player, the calculator adds the five classifications and checks the new total against your division’s limit.</p>
+
+        <h3>NWBA and IWBF lineup rules</h3>
+        <p>NWBA Adult Divisions I, II, and III and the Women’s Division use a base limit of 15 points. Division III also allows at most two players classified 3.5 or higher on court. NWBA Intercollegiate and IWBF five-player lineups use 14 points. For an intercollegiate lineup of four or fewer, select the short-lineup check to use 11 points.</p>
+        <p>The calculator shows base totals. Check your event rules for allowances and classification adjustments, including those for women playing on men’s teams.</p>
+
+        <h3>Managing your team roster</h3>
+        <p>Add or edit players here, or import a CSV with their names, jersey numbers, and classifications. Your browser stores the roster locally between visits. Export a CSV to keep a backup or move the roster to another device.</p>
+
+        <h3>Official rule sources</h3>
+        <ul>
+            <li><a href="https://www.nwba.org/classification">NWBA classification</a></li>
+            <li><a href="https://cdn1.sportngin.com/attachments/document/60aa-3225486/2024-2025_NWBA_Rule_Book.pdf">NWBA 2024–25 rule book</a></li>
+            <li><a href="https://cdn1.sportngin.com/attachments/document/3578-3114054/WD_guidelines_2023_updates.pdf">NWBA Women's Division regulations</a></li>
+            <li><a href="https://cdn1.sportngin.com/attachments/document/4378-3553227/Intercollegiate_Division_Guidelines_-_2025-2026_-_Not_Formatted.pdf">NWBA intercollegiate guidelines</a></li>
+            <li><a href="https://cdn1.sportngin.com/attachments/document/9ab1-3089082/NWBA_Policies_and_Procedures_-_Revised_Oct_23__2023.pdf">NWBA policies and procedures</a></li>
+            <li><a href="https://www.iwbf.org/our-sport/classification">IWBF classification</a></li>
+        </ul>
     </section>
 
     <script>
