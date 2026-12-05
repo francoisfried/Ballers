@@ -40,18 +40,24 @@ The browser checks the entire file before offering to replace an existing roster
 
 ## Architecture and deployment
 
-- Static HTML, CSS, and vanilla JavaScript in `index.html`; no framework, build step, backend, database, or external runtime dependencies.
-- Responsive layout for desktop and mobile browsers.
-- Hosted on GitHub Pages at [wcbb.francoisfried.com](https://wcbb.francoisfried.com/), with the custom domain defined in `CNAME`.
-- Search metadata includes a canonical URL, Open Graph and Twitter sharing metadata, a social preview image, free-access WebApplication structured data, `robots.txt`, and `sitemap.xml`.
-- No analytics or tracking scripts are included in the application.
+- Built as a single HTML file with embedded CSS and vanilla JavaScript.
+- No frameworks, external runtime dependencies, backend, or database.
+- Responsive design for desktop and mobile browsers.
+- Hosted on GitHub Pages at [wcbb.francoisfried.com](https://wcbb.francoisfried.com/).
 
-## Adding a team
+## Adding a team preset
 
-Copy [the Brooks Ballers roster](data/teams/brooks-ballers-diii.json) to `data/teams/<team-slug>.json`. Set `division` to a lineup rules value from `index.html`. Give each player a unique string `id`, a `name`, a jersey `number` as a string, and a numeric classification `value`. Add an option to the `teamRoster` selector in `index.html` with the slug as its value and the team name as its label.
+Use the [Brooks Ballers roster](data/teams/brooks-ballers-diii.json) as a template to create a new JSON file in `data/teams/`. Configure the division and player information, then add the team to the `teamRoster` selector in `index.html`.
 
 ## Local development
 
-Run `python3 -m http.server` from the repository root and open `http://localhost:8000/`. Serving the files over HTTP allows the preset roster JSON to load correctly.
+From the repository root, run:
+
+```bash
+python3 -m http.server
+```
+
+Open `http://localhost:8000/` in your browser.
+
 
 Developed by [Francois Fried](https://francoisfried.com/).
