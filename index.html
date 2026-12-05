@@ -51,6 +51,8 @@
         #lineupStatus.over-limit { color: #a00000; }
         #ruleNote { color: #444; }
         section { border-top: 1px solid #ccc; padding-top: 12px; margin-top: 24px; }
+        footer { margin-top: 24px; text-align: center; font-size: 0.9rem; color: #555; }
+        footer a { color: inherit; }
         #addPlayerForm, .edit-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
         #addPlayerForm label, .edit-form label { display: flex; flex-direction: column; gap: 4px; }
         input, select, button { font: inherit; padding: 7px; }
@@ -147,6 +149,10 @@
             <li><a href="https://www.iwbf.org/our-sport/classification">IWBF classification</a></li>
         </ul>
     </section>
+
+    <footer>
+        Developed by <a href="https://francoisfried.com/">Francois Fried</a> · <a href="https://github.com/francoisfried/Ballers">View on GitHub</a>
+    </footer>
 
     <script>
         const storageKey = 'ballers-players-v1';
