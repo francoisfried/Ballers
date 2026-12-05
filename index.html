@@ -73,7 +73,10 @@
         <p id="message" role="status"></p>
         <div class="roster-actions">
             <button id="clearPlayers" type="button">Remove all players</button>
-            <button id="resetPlayers" type="button">Load my team’s roster</button>
+            <select id="teamRoster" aria-label="Load a team roster">
+                <option value="">Load a team roster…</option>
+                <option value="brooks-ballers-diii">Brooks Ballers DIII</option>
+            </select>
         </div>
         <div id="rosterConfirmation" hidden>
             <p id="confirmationText"></p>
@@ -85,27 +88,6 @@
     </section>
 
     <script>
-        const defaultPlayers = [
-            { id: 1, name: "Rod #1", value: 4.5 },
-            { id: 45, name: "Zak #45", value: 4.5 },
-            { id: 13, name: "Kyle #13", value: 4.5 },
-            { id: 55, name: "Chris (Coach) #55", value: 4.0 },
-            { id: 15, name: "Kai #15", value: 3.5 },
-            { id: 31, name: "Shanice #31", value: 3.5 },
-            { id: 11, name: "Korin #11", value: 3.0 },
-            { id: 5, name: "Anderson #5", value: 3.0 },
-            { id: 25, name: "Luis #25", value: 3.0 },
-            { id: 4, name: "Jarrod #4", value: 2.5 },
-            { id: 33, name: "Gage #33", value: 2.5 },
-            { id: 8, name: "Karlton #8", value: 2.5 },
-            { id: 24, name: "Esteban #24", value: 2.5 },
-            { id: 2, name: "Caden #2", value: 2.0 },
-            { id: 20, name: "Francois #20", value: 1.5 },
-            { id: 10, name: "Wolff #10", value: 1.5 },
-            { id: 22, name: "Carlos #22", value: 1.5 },
-            { id: 6, name: "Zakhar #6", value: 1.0 },
-            { id: 23, name: "Matt #23", value: 1.0 }
-        ];
         const storageKey = 'ballers-players-v1';
         const classificationValues = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5];
         const selects = Array.from(document.querySelectorAll('#playerForm select'));
@@ -292,8 +274,11 @@
 
         selects.forEach(select => select.addEventListener('change', updateLineup));
         shortLineup.addEventListener('change', updateLineup);
-        division.addEventListener('change', () => {
+        function saveDivision() {
             try { localStorage.setItem('ballers-division-v1', division.value); } catch (error) { /* Keep the choice for this visit. */ }
+        }
+        division.addEventListener('change', () => {
+            saveDivision();
             updateLineup();
         });
         document.getElementById('addPlayerForm').addEventListener('submit', event => {
@@ -312,38 +297,79 @@
         });
         const confirmation = document.getElementById('rosterConfirmation');
         const confirmButton = document.getElementById('confirmRosterAction');
-        let pendingRosterAction = null;
-        function showRosterConfirmation(action) {
-            pendingRosterAction = action;
-            document.getElementById('confirmationText').textContent = action === 'clear'
-                ? 'Remove every player from your list?'
-                : 'Replace your current list with the team roster? Your changes will be lost.';
-            confirmButton.textContent = action === 'clear' ? 'Yes, remove all players' : 'Yes, load team roster';
+        const teamSelector = document.getElementById('teamRoster');
+        let pendingTeam = null;
+        let requestId = 0;
+
+        function resetRosterAction() {
+            requestId++;
+            pendingTeam = null;
+            confirmation.hidden = true;
+            teamSelector.value = '';
+        }
+
+        function showRosterConfirmation(team = null) {
+            pendingTeam = team;
+            document.getElementById('confirmationText').textContent = team
+                ? `Replace your current list with the ${teamSelector.selectedOptions[0].text} roster? Your changes will be lost.`
+                : 'Remove every player from your list?';
+            confirmButton.textContent = team ? 'Yes, load team roster' : 'Yes, remove all players';
             confirmation.hidden = false;
             confirmButton.focus();
         }
-        function applyRosterAction(action) {
-            players = action === 'clear' ? [] : defaultPlayers.map(player => withNumber({ ...player, id: String(player.id) }));
-            confirmation.hidden = true;
-            pendingRosterAction = null;
+
+        function applyRosterAction(team) {
+            players = team ? team.players : [];
+            if (team) {
+                division.value = team.division;
+                saveDivision();
+            }
+            resetRosterAction();
             const saved = savePlayers();
             render();
-            if (saved) message.textContent = action === 'clear' ? 'Player list cleared.' : 'Team roster loaded.';
+            if (saved) message.textContent = team ? 'Team roster loaded.' : 'Player list cleared.';
         }
-        document.getElementById('clearPlayers').addEventListener('click', () => showRosterConfirmation('clear'));
-        document.getElementById('resetPlayers').addEventListener('click', () => {
-            if (players.length === 0) applyRosterAction('restore');
-            else showRosterConfirmation('restore');
+
+        async function requestTeam(slug) {
+            resetRosterAction();
+            teamSelector.value = slug;
+            if (!slug || teamSelector.value !== slug) {
+                if (slug) message.textContent = 'Unknown team roster.';
+                teamSelector.value = '';
+                return;
+            }
+            const currentRequest = requestId;
+            try {
+                const response = await fetch(`data/teams/${slug}.json`);
+                if (!response.ok) throw new Error('Roster request failed');
+                const team = await response.json();
+                if (currentRequest !== requestId) return;
+                if (!Object.hasOwn(divisionRules, team.division) || !Array.isArray(team.players) ||
+                    !team.players.every(player => typeof player.id === 'string' && player.id &&
+                        typeof player.name === 'string' && typeof player.number === 'string' &&
+                        classificationValues.includes(player.value)) ||
+                    new Set(team.players.map(player => player.id)).size !== team.players.length) {
+                    throw new Error('Invalid roster');
+                }
+                if (players.length) showRosterConfirmation(team);
+                else applyRosterAction(team);
+            } catch (error) {
+                if (currentRequest !== requestId) return;
+                resetRosterAction();
+                message.textContent = 'Could not load the team roster. Please try again.';
+            }
+        }
+
+        document.getElementById('clearPlayers').addEventListener('click', () => {
+            resetRosterAction();
+            showRosterConfirmation();
         });
-        document.getElementById('cancelRosterAction').addEventListener('click', () => {
-            confirmation.hidden = true;
-            pendingRosterAction = null;
-        });
-        confirmButton.addEventListener('click', () => {
-            if (!pendingRosterAction) return;
-            applyRosterAction(pendingRosterAction);
-        });
+        teamSelector.addEventListener('change', () => requestTeam(teamSelector.value));
+        document.getElementById('cancelRosterAction').addEventListener('click', resetRosterAction);
+        confirmButton.addEventListener('click', () => applyRosterAction(pendingTeam));
         render();
+        const linkedTeam = new URLSearchParams(location.search).get('team');
+        if (linkedTeam) requestTeam(linkedTeam);
     </script>
 </body>
 </html>
