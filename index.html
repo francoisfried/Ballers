@@ -60,6 +60,10 @@
         #addPlayerForm, .edit-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
         #addPlayerForm label, .edit-form label { display: flex; flex-direction: column; gap: 4px; }
         input, select, button { font: inherit; padding: 7px; }
+        input[type="text"], select, button, summary, a { box-sizing: border-box; min-height: 44px; max-width: 100%; }
+        a { display: inline-block; align-content: center; vertical-align: middle; overflow-wrap: anywhere; }
+        #shortLineupOption label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+        #shortLineup { flex: none; width: 20px; height: 20px; margin: 0; }
         input[type="text"] { width: 190px; max-width: 100%; }
         #playerNumber { width: 80px; }
         .edit-form { width: 100%; }
@@ -74,6 +78,22 @@
         #playerListDetails summary { padding: 8px 0; font-weight: bold; cursor: pointer; }
         #clearPlayers { margin-top: 12px; }
         #clearPlayers:enabled { color: #a00000; border: 1px solid currentColor; border-radius: 4px; background: #fff; }
+
+        @media (max-width: 600px) {
+            #division, #teamRoster { display: block; width: 100%; }
+            .lineup-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+            .lineup-row select { width: 100%; }
+            #addPlayerForm, .edit-form, .player-row, .roster-actions, #rosterConfirmation:not([hidden]) {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            #addPlayerForm label:first-child, #addPlayerForm button, .edit-form label:first-child,
+            .player-row > span, .player-row > form, #downloadTemplate, #rosterConfirmation p { grid-column: 1 / -1; }
+            #addPlayerForm input, .edit-form input, #addPlayerForm select, .edit-form select { width: 100%; min-width: 0; }
+            .player-row { padding: 10px 0; }
+            #clearPlayers { width: 100%; }
+        }
     </style>
 </head>
 <body>
