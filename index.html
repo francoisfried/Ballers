@@ -41,11 +41,17 @@
     </script>
     <style>
         body { font-family: Arial, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; line-height: 1.5; }
-        h1 { font-size: 1.6rem; }
-        .lineup-row, .player-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+        h1, h2, h3 { line-height: 1.25; }
+        h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 1.875rem); }
+        h2 { margin: 0 0 8px; font-size: 1.375rem; }
+        h3 { margin: 16px 0 8px; font-size: 1.0625rem; }
+        p { margin: 0 0 12px; }
+        .calculator { padding: 12px 16px; border-radius: 4px; background: #f5f6f7; }
+        .calculator label[for="division"] { font-weight: bold; }
+        .lineup-row, .player-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
         .lineup-row label { width: 75px; }
         .lineup-row select { flex: 1; min-width: 0; padding: 8px; }
-        #lineupSummary { --state-color: #4b5563; margin-top: 20px; padding: 14px 16px; border: 1px solid #ccc; border-left: 4px solid var(--state-color); border-radius: 4px; }
+        #lineupSummary { --state-color: #4b5563; margin-top: 12px; padding: 12px; background: #fff; border: 1px solid #ccc; border-left: 4px solid var(--state-color); border-radius: 4px; }
         #lineupSummary[data-state="within-limit"] { --state-color: #21603a; }
         #lineupSummary[data-state="over-limit"] { --state-color: #a00000; }
         #lineupSummary h2 { margin: 0; font-size: 1rem; }
@@ -53,15 +59,17 @@
         #total { font-size: 1.6rem; font-weight: bold; font-variant-numeric: tabular-nums; }
         #pointProgress { display: block; width: 100%; height: 0.7rem; margin: 6px 0 10px; accent-color: var(--state-color); }
         #lineupStatus { margin: 6px 0 0; font-weight: bold; color: var(--state-color); }
-        #ruleNote { color: #444; }
-        section { border-top: 1px solid #ccc; padding-top: 12px; margin-top: 24px; }
-        footer { margin-top: 24px; text-align: center; font-size: 0.9rem; color: #555; }
+        #ruleNote { margin: 8px 0 0; font-size: 0.9375rem; color: #444; }
+        body > section { border-top: 1px solid #ccc; padding-top: 16px; margin-top: 20px; }
+        .rule-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 16px; margin: 0; padding-left: 1.25rem; }
+        footer { margin-top: 16px; text-align: center; font-size: 0.9rem; color: #555; }
         footer a { color: inherit; }
         #addPlayerForm, .edit-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
         #addPlayerForm label, .edit-form label { display: flex; flex-direction: column; gap: 4px; }
         input, select, button { font: inherit; padding: 7px; }
-        input[type="text"], select, button, summary, a { box-sizing: border-box; min-height: 44px; max-width: 100%; }
-        a { display: inline-block; align-content: center; vertical-align: middle; overflow-wrap: anywhere; }
+        input[type="text"], select, button, summary, .rule-sources a, footer a { box-sizing: border-box; min-height: 44px; max-width: 100%; }
+        a { overflow-wrap: anywhere; }
+        .rule-sources a, footer a { display: inline-block; align-content: center; vertical-align: middle; }
         #shortLineupOption label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
         #shortLineup { flex: none; width: 20px; height: 20px; margin: 0; }
         input[type="text"] { width: 190px; max-width: 100%; }
@@ -74,12 +82,14 @@
         #rosterConfirmation { border: 1px solid #777; padding: 12px; margin-top: 12px; }
         #rosterConfirmation p { margin-top: 0; }
         #message:empty { margin: 0; }
-        #playerListDetails { margin-top: 20px; }
+        #playerListDetails { margin-top: 16px; }
         #playerListDetails summary { padding: 8px 0; font-weight: bold; cursor: pointer; }
         #clearPlayers { margin-top: 12px; }
         #clearPlayers:enabled { color: #a00000; border: 1px solid currentColor; border-radius: 4px; background: #fff; }
 
         @media (max-width: 600px) {
+            body { margin-block: 16px; }
+            .calculator { padding: 12px; }
             #division, #teamRoster { display: block; width: 100%; }
             .lineup-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
             .lineup-row select { width: 100%; }
@@ -99,36 +109,38 @@
 <body>
     <h1>Wheelchair Basketball Lineup Calculator</h1>
     <p>Select the rules for your team, then choose up to five players. The point limit and lineup checks update automatically.</p>
-    <label for="division">Lineup rules:</label>
-    <select id="division">
-        <option value="adult1">NWBA Adult Division I</option>
-        <option value="adult2">NWBA Adult Division II</option>
-        <option value="adult3">NWBA Adult Division III</option>
-        <option value="college">NWBA Intercollegiate</option>
-        <option value="women">NWBA Women's Division</option>
-        <option value="iwbf">IWBF</option>
-    </select>
-    <form id="playerForm">
-        <div class="lineup-row"><label for="dropdown1">Player 1:</label><select id="dropdown1"></select></div>
-        <div class="lineup-row"><label for="dropdown2">Player 2:</label><select id="dropdown2"></select></div>
-        <div class="lineup-row"><label for="dropdown3">Player 3:</label><select id="dropdown3"></select></div>
-        <div class="lineup-row"><label for="dropdown4">Player 4:</label><select id="dropdown4"></select></div>
-        <div class="lineup-row"><label for="dropdown5">Player 5:</label><select id="dropdown5"></select></div>
-        <div id="shortLineupOption" hidden><label><input id="shortLineup" type="checkbox"> Check a short lineup (four or fewer players)</label></div>
-        <section id="lineupSummary" aria-labelledby="pointsHeading">
-            <h2 id="pointsHeading">Lineup classification points</h2>
-            <div aria-live="polite" aria-atomic="true">
-                <div class="summary-points">
-                    <span id="total"></span>
-                    <span id="pointBalance"></span>
+    <div class="calculator">
+        <label for="division">Lineup rules:</label>
+        <select id="division">
+            <option value="adult1">NWBA Adult Division I</option>
+            <option value="adult2">NWBA Adult Division II</option>
+            <option value="adult3">NWBA Adult Division III</option>
+            <option value="college">NWBA Intercollegiate</option>
+            <option value="women">NWBA Women's Division</option>
+            <option value="iwbf">IWBF</option>
+        </select>
+        <form id="playerForm">
+            <div class="lineup-row"><label for="dropdown1">Player 1:</label><select id="dropdown1"></select></div>
+            <div class="lineup-row"><label for="dropdown2">Player 2:</label><select id="dropdown2"></select></div>
+            <div class="lineup-row"><label for="dropdown3">Player 3:</label><select id="dropdown3"></select></div>
+            <div class="lineup-row"><label for="dropdown4">Player 4:</label><select id="dropdown4"></select></div>
+            <div class="lineup-row"><label for="dropdown5">Player 5:</label><select id="dropdown5"></select></div>
+            <div id="shortLineupOption" hidden><label><input id="shortLineup" type="checkbox"> Check a short lineup (four or fewer players)</label></div>
+            <section id="lineupSummary" aria-labelledby="pointsHeading">
+                <h2 id="pointsHeading">Lineup classification points</h2>
+                <div aria-live="polite" aria-atomic="true">
+                    <div class="summary-points">
+                        <span id="total"></span>
+                        <span id="pointBalance"></span>
+                    </div>
+                    <progress id="pointProgress" aria-labelledby="pointsHeading" value="0" max="15"></progress>
+                    <div id="highClassMetric" hidden>Players classified 3.5 or higher: <strong id="highClassTotal"></strong></div>
+                    <p id="lineupStatus"></p>
                 </div>
-                <progress id="pointProgress" aria-labelledby="pointsHeading" value="0" max="15"></progress>
-                <div id="highClassMetric" hidden>Players classified 3.5 or higher: <strong id="highClassTotal"></strong></div>
-                <p id="lineupStatus"></p>
-            </div>
-        </section>
-        <p id="ruleNote"></p>
-    </form>
+            </section>
+            <p id="ruleNote"></p>
+        </form>
+    </div>
 
     <section aria-labelledby="rosterHeading">
         <h2 id="rosterHeading">Team roster</h2>
@@ -184,13 +196,13 @@
         <p>Add or edit players here, or import a CSV in either the calculator’s roster template format or the NWBA team roster export format. Both formats supply player names, optional jersey numbers, and classifications. Your browser stores the roster locally between visits. Export a CSV to keep a backup or move the roster to another device.</p>
 
         <h3>Official rule sources</h3>
-        <ul>
-            <li><a href="https://www.nwba.org/classification">NWBA classification</a></li>
-            <li><a href="https://cdn1.sportngin.com/attachments/document/60aa-3225486/2024-2025_NWBA_Rule_Book.pdf">NWBA 2024–25 rule book</a></li>
-            <li><a href="https://cdn1.sportngin.com/attachments/document/3578-3114054/WD_guidelines_2023_updates.pdf">NWBA Women's Division regulations</a></li>
-            <li><a href="https://cdn1.sportngin.com/attachments/document/4378-3553227/Intercollegiate_Division_Guidelines_-_2025-2026_-_Not_Formatted.pdf">NWBA intercollegiate guidelines</a></li>
-            <li><a href="https://cdn1.sportngin.com/attachments/document/9ab1-3089082/NWBA_Policies_and_Procedures_-_Revised_Oct_23__2023.pdf">NWBA policies and procedures</a></li>
-            <li><a href="https://www.iwbf.org/our-sport/classification">IWBF classification</a></li>
+        <ul class="rule-sources">
+            <li><a href="https://www.nwba.org/classification" target="_blank" rel="noopener noreferrer">NWBA classification</a></li>
+            <li><a href="https://cdn1.sportngin.com/attachments/document/60aa-3225486/2024-2025_NWBA_Rule_Book.pdf" target="_blank" rel="noopener noreferrer">NWBA 2024–25 rule book</a></li>
+            <li><a href="https://cdn1.sportngin.com/attachments/document/3578-3114054/WD_guidelines_2023_updates.pdf" target="_blank" rel="noopener noreferrer">NWBA Women's Division regulations</a></li>
+            <li><a href="https://cdn1.sportngin.com/attachments/document/4378-3553227/Intercollegiate_Division_Guidelines_-_2025-2026_-_Not_Formatted.pdf" target="_blank" rel="noopener noreferrer">NWBA intercollegiate guidelines</a></li>
+            <li><a href="https://cdn1.sportngin.com/attachments/document/9ab1-3089082/NWBA_Policies_and_Procedures_-_Revised_Oct_23__2023.pdf" target="_blank" rel="noopener noreferrer">NWBA policies and procedures</a></li>
+            <li><a href="https://www.iwbf.org/our-sport/classification" target="_blank" rel="noopener noreferrer">IWBF classification</a></li>
         </ul>
     </section>
 
